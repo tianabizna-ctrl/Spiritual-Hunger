@@ -1,8 +1,8 @@
 /* Shared view components. */
 
-import { icon, logoMark, TOPIC_ICONS } from "./icons.js?v=20261128-4";
-import { esc, fmt, image, thumb } from "./data.js?v=20261128-4";
-import { store } from "./store.js?v=20261128-4";
+import { icon, logoMark, TOPIC_ICONS } from "./icons.js?v=20261128-5";
+import { esc, fmt, image, thumb } from "./data.js?v=20261128-5";
+import { store } from "./store.js?v=20261128-5";
 
 export const COLLECTION_NAMES = {
   "media-content": "Media Content",
@@ -187,9 +187,10 @@ export function messageCard(m) {
   const saved = store.isBookmarked(m.id);
   const topics = (m.topics || []).slice(0, 2).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
   const kind = m.kind === "prayer" ? "Prayer" : "Teaching";
+  const poster = m.poster ? `posters/${encodeURIComponent(m.id)}.webp` : "";
   return `<article class="message-card" data-message="${esc(m.id)}">
     <a class="card-media${m.thumb === "" ? " has-poster" : ""}" href="#/read/${encodeURIComponent(m.id)}" aria-label="Read ${esc(m.title)}">
-      ${mediaHtml(m, { alt: m.title, size: "hq" })}
+      ${mediaHtml(m, { alt: m.title, size: "hq", poster })}
       <span class="card-badge${m.kind === "prayer" ? " prayer" : ""}">${icon(m.kind === "prayer" ? "flame" : "bookOpen")}${kind}</span>
       ${m.thumb === "" && m.postedOn ? `<span class="card-date" title="${new Date(m.postedOn + "T12:00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}">${new Date(m.postedOn + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>` : ""}
     </a>
@@ -218,7 +219,7 @@ export function devotionalCard(d) {
 }
 
 export function collectionCard(c) {
-  const thumbs = (c.thumbs || []).slice(0, 3).map((t) => `<div>${mediaHtml(t, { alt: t.title, size: "hq" })}</div>`).join("");
+  const thumbs = (c.thumbs || []).slice(0, 3).map((t) => `<div>${mediaHtml(t, { alt: t.title, size: "hq", poster: t.poster || "" })}</div>`).join("");
   const count = c.playlistId ? `${fmt.number(c.playlistOrder?.length || c.count)} entries` : `${fmt.number(c.count)} messages`;
   return `<a class="collection-card" href="#/collections/${encodeURIComponent(c.slug)}">
     <div class="collection-thumbs">${thumbs || `<div></div><div></div><div></div>`}</div>

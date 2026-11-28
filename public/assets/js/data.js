@@ -1,6 +1,6 @@
 /* Data access, formatting, search and small text helpers. */
 
-import { store } from "./store.js?v=20261128-4";
+import { store } from "./store.js?v=20261128-5";
 
 const cache = new Map();
 
@@ -45,12 +45,19 @@ export const data = {
   async searchIndex() { return getJSON("search.json"); },
   async text(id) { return getJSON(`texts/${encodeURIComponent(id)}.json`); },
   async poster(id) {
-    if (cache.has(`posters/${id}.webp`)) return cache.get(`posters/${id}.webp`);
-    const url = new URL(`posters/${encodeURIComponent(id)}.webp`, document.baseURI);
-    const promise = fetch(url, { cache: "force-cache" })
-      .then((res) => { if (!res.ok) throw new Error(`poster ${res.status}`); return url.href; })
-      .catch(() => null);
-    cache.set(`posters/${id}.webp`, promise);
+    const key = `posters/${id}.webp`;
+    if (cache.has(key)) return cache.get(key);
+    const url = new URL(key, document.baseURI);
+    const promise = fetch(url, { cache: "no-cache" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`poster ${res.status}`);
+        return url.href;
+      })
+      .catch(() => {
+        cache.delete(key);
+        return null;
+      });
+    cache.set(key, promise);
     return promise;
   },
   async core() {

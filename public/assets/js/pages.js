@@ -1,15 +1,15 @@
 /* Page renderers. Each returns { title, content, mount?, cleanup? }. */
 
-import { icon, TOPIC_ICONS } from "./icons.js?v=20261128-4";
+import { icon, TOPIC_ICONS } from "./icons.js?v=20261128-5";
 import {
   header, footer, pageHero, sectionHead, messageCard, devotionalCard,
   collectionCard, emptyState, quoteBand, collectionName, sourceLabel, topicIcon, mediaHtml,
-} from "./components.js?v=20261128-4";
+} from "./components.js?v=20261128-5";
 import {
   data, fmt, esc, image, dailyIndex, relatedMessages, topicCounts,
   collectionBySlug, searchMessages, snippetFor,
-} from "./data.js?v=20261128-4";
-import { store } from "./store.js?v=20261128-4";
+} from "./data.js?v=20261128-5";
+import { store } from "./store.js?v=20261128-5";
 
 const collectionOptions = (collections) => collections.filter((c) => c.count > 0);
 
@@ -568,7 +568,7 @@ export async function readerPage(id) {
         ${text.practice ? `<div class="sidebar-card"><span class="eyebrow">Devotional practice</span><p>${esc(text.practice)}</p><a href="#/devotionals/${id === 'LtUd_MuMx7Y' ? 'held-in-the-waiting' : collections.find(c => c.devotional && doc.collections.includes(c.slug)).devotional}">Read the devotional</a></div>` : ""}
         <div class="sidebar-card">
           <div class="reader-thumb">
-            ${mediaHtml(doc, { alt: doc.title, size: "hq" })}
+            ${mediaHtml(doc, { alt: doc.title, size: "hq", poster: doc.poster ? `posters/${encodeURIComponent(doc.id)}.webp` : "" })}
             ${doc.thumb === "" ? "" : `<a href="${source}" target="_blank" rel="noopener noreferrer" aria-label="Watch the original message"><span class="play">${icon("play")}</span></a>`}
           </div>
           <div class="source-title">${esc(doc.title)}</div>
@@ -617,17 +617,6 @@ export async function readerPage(id) {
           const y = article.offsetTop + (article.offsetHeight * pct) / 100;
           window.scrollTo({ top: y, behavior: "smooth" });
         });
-      }
-      const thumb = root.querySelector(".reader-thumb");
-      if (thumb && !thumb.querySelector("img")) {
-        data.poster(id).then((poster) => {
-          if (!poster || !root.isConnected) return;
-          const img = new Image();
-          img.alt = doc.title;
-          img.decoding = "async";
-          img.src = poster;
-          thumb.insertAdjacentElement("afterbegin", img);
-        }).catch(() => {});
       }
     },
   };
