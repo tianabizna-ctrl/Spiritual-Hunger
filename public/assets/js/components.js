@@ -1,8 +1,8 @@
 /* Shared view components. */
 
-import { icon, logoMark, TOPIC_ICONS } from "./icons.js?v=20261128-6";
-import { esc, fmt, image, thumb } from "./data.js?v=20261128-6";
-import { store } from "./store.js?v=20261128-6";
+import { icon, logoMark, TOPIC_ICONS } from "./icons.js?v=20261128-7";
+import { esc, fmt, image, thumb } from "./data.js?v=20261128-7";
+import { store } from "./store.js?v=20261128-7";
 
 export const COLLECTION_NAMES = {
   "media-content": "Media Content",
@@ -188,11 +188,12 @@ export function messageCard(m) {
   const topics = (m.topics || []).slice(0, 2).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
   const kind = m.kind === "prayer" ? "Prayer" : "Teaching";
   const poster = m.poster ? `posters/${encodeURIComponent(m.id)}.webp` : "";
+  const badgeDate = m.postedOn || m.firstSeenOn;
   return `<article class="message-card" data-message="${esc(m.id)}">
-    <a class="card-media${m.thumb === "" ? " has-poster" : ""}" href="#/read/${encodeURIComponent(m.id)}" aria-label="Read ${esc(m.title)}">
+    <a class="card-media${m.thumb === "" && poster ? " has-poster" : ""}" href="#/read/${encodeURIComponent(m.id)}" aria-label="Read ${esc(m.title)}">
       ${mediaHtml(m, { alt: m.title, size: "hq", poster })}
       <span class="card-badge${m.kind === "prayer" ? " prayer" : ""}">${icon(m.kind === "prayer" ? "flame" : "bookOpen")}${kind}</span>
-      ${m.thumb === "" && m.postedOn ? `<span class="card-date" title="${new Date(m.postedOn + "T12:00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}">${new Date(m.postedOn + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>` : ""}
+      ${m.thumb === "" && badgeDate ? `<span class="card-date" title="${new Date(badgeDate + "T12:00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}">${new Date(badgeDate + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>` : ""}
     </a>
     <button class="card-save${saved ? " is-saved" : ""}" type="button" data-save="${esc(m.id)}" aria-pressed="${saved}" aria-label="${saved ? "Remove bookmark" : "Bookmark this message"}">
       ${icon(saved ? "bookmarkFill" : "bookmark")}

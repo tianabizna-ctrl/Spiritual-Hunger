@@ -4,6 +4,20 @@ import path from "node:path";
 
 export const postOrder = (a, b) => b.words - a.words || a.id.localeCompare(b.id);
 
+/** Turn a relative Facebook stamp ("41m", "2h", "3 days", "yesterday") into a YYYY-MM-DD date. */
+export function agoToDate(ago, now = new Date()) {
+  if (!ago) return undefined;
+  const text = String(ago).trim().toLowerCase();
+  if (text === "just now") return now.toISOString().slice(0, 10);
+  if (text === "yesterday") return new Date(now.getTime() - 864e5).toISOString().slice(0, 10);
+  const m = text.match(/^(\d+)\s*(m|min|mins|h|hr|hrs|hour|hours|d|day|days|w|week|weeks)$/);
+  if (!m) return undefined;
+  const n = Number(m[1]);
+  const unit = m[2][0];
+  const ms = unit === "m" ? n * 6e4 : unit === "h" ? n * 36e5 : unit === "d" ? n * 864e5 : n * 6048e5;
+  return new Date(now.getTime() - ms).toISOString().slice(0, 10);
+}
+
 export async function readArchive(file) {
   // A refresh can replace the manifest between reading it and opening a part.
   for (let attempt = 0; ; attempt++) {

@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { postOrder, readArchive, writeArchive } from "./gospel-warrior-data.mjs";
+import { agoToDate, postOrder, readArchive, writeArchive } from "./gospel-warrior-data.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RAW = path.join(ROOT, ".sources", "facebook", "raw.md");
@@ -398,7 +398,7 @@ async function main() {
       // verified, dated per-post edition when that same preview reappears.
       if (old?.postedOn && old.source !== PAGE_URL && !p.postedOn && p.sourceHash === old.sourceHash) continue;
       const source = p.source === PAGE_URL && old ? old.source : p.source;
-      posts.set(readerId, { ...old, ...p, id: readerId, source, postedAgo: old?.postedAgo ?? p.postedAgo, postedOn: p.postedOn ?? old?.postedOn,
+      posts.set(readerId, { ...old, ...p, id: readerId, source, postedAgo: old?.postedAgo ?? p.postedAgo, postedOn: p.postedOn ?? old?.postedOn ?? agoToDate(p.postedAgo ?? old?.postedAgo),
         firstSeenOn: old?.firstSeenOn ?? (!old && refresh && !p.postedOn ? new Date().toISOString().slice(0, 10) : undefined) });
       if (source !== PAGE_URL) bySource.set(source, readerId);
       byHash.set(p.sourceHash, readerId);

@@ -1,15 +1,15 @@
 /* Page renderers. Each returns { title, content, mount?, cleanup? }. */
 
-import { icon, TOPIC_ICONS } from "./icons.js?v=20261128-6";
+import { icon, TOPIC_ICONS } from "./icons.js?v=20261128-7";
 import {
   header, footer, pageHero, sectionHead, messageCard, devotionalCard,
   collectionCard, emptyState, quoteBand, collectionName, sourceLabel, topicIcon, mediaHtml,
-} from "./components.js?v=20261128-6";
+} from "./components.js?v=20261128-7";
 import {
   data, fmt, esc, image, dailyIndex, relatedMessages, topicCounts,
   collectionBySlug, searchMessages, snippetFor,
-} from "./data.js?v=20261128-6";
-import { store } from "./store.js?v=20261128-6";
+} from "./data.js?v=20261128-7";
+import { store } from "./store.js?v=20261128-7";
 
 const collectionOptions = (collections) => collections.filter((c) => c.count > 0);
 
@@ -573,7 +573,7 @@ export async function readerPage(id) {
           </div>
           <div class="source-title">${esc(doc.title)}</div>
           <div class="source-sub">${esc(collectionName(doc.collection))} · ${fmt.minutes(doc.minutes)}</div>
-          ${doc.postedOn ? `<div class="source-date">Published ${new Date(doc.postedOn + (doc.postedOn.length === 10 ? "T12:00:00" : "")).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}${doc.postedAt ? ` at ${new Date(doc.postedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : ""}</div>` : ""}
+          ${doc.postedOn || doc.firstSeenOn ? `<div class="source-date">${doc.postedOn ? "Published" : "Added"} ${new Date((doc.postedOn || doc.firstSeenOn) + ((doc.postedOn || doc.firstSeenOn).length === 10 ? "T12:00:00" : "")).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}${doc.postedAt ? ` at ${new Date(doc.postedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : ""}</div>` : ""}
           <div class="sidebar-actions">
             <a class="btn btn-primary btn-sm" href="${source}" target="_blank" rel="noopener noreferrer">${doc.origin === "facebook" ? "Read source" : "Watch source"} ${icon("external")}</a>
             ${progress && progress.pct > 2 ? `<button class="btn btn-outline btn-sm" type="button" data-resume="${progress.pct}">Resume ${progress.pct}%</button>` : ""}

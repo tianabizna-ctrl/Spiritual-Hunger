@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+/**
+ * Enrich the Gospel Warrior archive in place:
+ *   - derive postedOn from a relative "postedAgo" stamp ("41m", "2h", "3 days")
+ *     when a public capture carried no absolute date
+ *   - download the Facebook photo poster for every study that has a public
+ *     photo id but no poster yet, normalising to WebP in content/posters/
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { agoToDate, readArchive, writeArchive } from "./gospel-warrior-data.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = path.join(ROOT, "content", "gospel-warrior.json");
+const POSTERS = path.join(ROOT, "content", "posters");
+const SNAPSHOTS = path.join(ROOT, ".sources", "facebook", "snapshots");
+
+function photoIdOf(post) {
+  if (post.photoId && /^\d+$/.test(post.photoId)) return post.photoId;
+  try { return new URL(post.source).searchParams.get("fbid"); } catch { return null; }
+}
+
+/** Map public photo id -> signed CDN image URL harvested from saved captures. */
+async function cdnUrlsByPhotoId() {
+  const map = new Map();
+  let files = [];
+  try { files = await readdir(SNAPSHOTS); } catch { return map; }
+  for (const file of files) {
+    if (!/\.md$/i.test(file)) continue;
+    let text;
+    try { text = await readFile(path.join(SNAPSHOTS, file), "utf8"); } catch { continue; }
+    for (const url of text.matchAll(/https:\/\/[^\s)"']*(?:fbcdn\.net|fbsbx\.com)[^\s)"']*/g)) {
+      const u = url[0];
+      const id = u.match(/media_id=(\d+)/)?.[1] || u.match(/_(\d{10,})_/)?.[1];
+      if (id && !map.has(id)) map.set(id, u);
+    }
+  }
+  return map;
+}
+
+async function fetchImageAt(url) {
+  const res = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36" },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!res.ok) return null;
+  const type = (res.headers.get("content-type") || "").toLowerCase();
+  if (!type.startsWith("image/")) return null; // login-gated HTML page, not a poster
+  return { bytes: Buffer.from(await res.arrayBuffer()), type };
+}
+
+async function fetchImage(photoId, cdnMap) {
+  const cdn = cdnMap.get(photoId);
+  for (const url of [cdn, `https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=${photoId}`].filter(Boolean)) {
+    const img = await fetchImageAt(url).catch(() => null);
+    if (img) return img;
+  }
+  return null;
+}
+
+let hasCwebp = true;
+try { execFileSync("cwebp", ["-version"], { stdio: "ignore" }); } catch { hasCwebp = false; }
+
+async function savePoster(photoId, img) {
+  const dest = path.join(POSTERS, `archive-${photoId}.webp`);
+  if (img.type.includes("webp") || !hasCwebp) {
+    await writeFile(dest, img.bytes); // browsers sniff the real format when cwebp is unavailable
+  } else {
+    const tmp = `${dest}.src`;
+    await writeFile(tmp, img.bytes);
+    try { execFileSync("cwebp", ["-quiet", "-q", "82", "-y", tmp, "-o", dest]); }
+    finally { await rm(tmp, { force: true }); }
+  }
+  return `content/posters/archive-${photoId}.webp`;
+}
+
+const archive = await readArchive(OUT);
+await mkdir(POSTERS, { recursive: true });
+const now = new Date();
+
+let dated = 0;
+for (const post of archive.posts) {
+  if (post.postedOn) continue;
+  const anchor = post.firstSeenOn ? new Date(`${post.firstSeenOn}T12:00:00Z`) : now;
+  const derived = agoToDate(post.postedAgo, anchor) || post.firstSeenOn;
+  if (derived) { post.postedOn = derived; dated++; }
+}
+
+const todo = archive.posts.filter((p) => !p.poster && photoIdOf(p));
+const cdnMap = await cdnUrlsByPhotoId();
+let cursor = 0, posters = 0;
+const missing = [];
+async function worker() {
+  while (cursor < todo.length) {
+    const post = todo[cursor++];
+    const photoId = photoIdOf(post);
+    const rel = `content/posters/archive-${photoId}.webp`;
+    if (existsSync(path.join(ROOT, rel))) { post.poster = rel; posters++; continue; }
+    const img = await fetchImage(photoId, cdnMap).catch(() => null);
+    if (!img) { missing.push(photoId); continue; }
+    post.poster = await savePoster(photoId, img);
+    posters++;
+  }
+}
+await Promise.all(Array.from({ length: 4 }, () => worker()));
+
+if (dated || posters) await writeArchive(OUT, archive);
+console.log(`Dated ${dated} previously undated studies; attached ${posters} posters; ${missing.length} photo ids still gated.`);
