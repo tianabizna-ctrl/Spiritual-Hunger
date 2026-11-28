@@ -100,7 +100,7 @@ async function savePoster(name, img) {
   } else {
     const tmp = `${dest}.src`;
     await writeFile(tmp, img.bytes);
-    try { execFileSync("cwebp", ["-quiet", "-q", "82", "-y", tmp, "-o", dest]); }
+    try { execFileSync("cwebp", ["-quiet", "-q", "82", tmp, "-o", dest]); }
     finally { await rm(tmp, { force: true }); }
   }
   return `content/posters/archive-${name}.webp`;
