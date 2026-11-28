@@ -1,15 +1,15 @@
 /* Page renderers. Each returns { title, content, mount?, cleanup? }. */
 
-import { icon, TOPIC_ICONS } from "./icons.js?v=20261128-5";
+import { icon, TOPIC_ICONS } from "./icons.js?v=20261128-6";
 import {
   header, footer, pageHero, sectionHead, messageCard, devotionalCard,
   collectionCard, emptyState, quoteBand, collectionName, sourceLabel, topicIcon, mediaHtml,
-} from "./components.js?v=20261128-5";
+} from "./components.js?v=20261128-6";
 import {
   data, fmt, esc, image, dailyIndex, relatedMessages, topicCounts,
   collectionBySlug, searchMessages, snippetFor,
-} from "./data.js?v=20261128-5";
-import { store } from "./store.js?v=20261128-5";
+} from "./data.js?v=20261128-6";
+import { store } from "./store.js?v=20261128-6";
 
 const collectionOptions = (collections) => collections.filter((c) => c.count > 0);
 
@@ -459,7 +459,7 @@ export async function collectionPage(slug, query = new URLSearchParams()) {
       <div>
         <h1>${esc(c.name)}</h1>
         <p>${fmt.number(items.length)} messages · ${fmt.number(hours)} hours of reading · ${esc(c.blurb)}</p>
-        ${slug === "gospel-warrior" ? `<p>Browse by <a href="${baseLink}?sort=title">title</a> · <a href="${baseLink}?sort=oldest">oldest first</a> · <a href="${baseLink}?sort=newest">newest first</a></p><p>Checks for new public studies every 15 minutes.</p>` : ""}
+        ${slug === "gospel-warrior" ? `<p>Browse by <a href="${baseLink}?sort=title">title</a> · <a href="${baseLink}?sort=oldest">oldest first</a> · <a href="${baseLink}?sort=newest">newest first</a></p><p>Checks for new public studies several times a day.</p>` : ""}
         ${c.playlistId ? `<p>${c.devotional ? `<a href="#/devotionals/${encodeURIComponent(c.devotional)}">Read the collection devotional</a> · ` : ""}<a href="https://www.youtube.com/playlist?list=${encodeURIComponent(c.playlistId)}">YouTube playlist</a> · Transcripts for ${readableEntries} of ${playlistOrder.length} entries</p>
           <details class="playlist-contents"${readableEntries ? "" : " open"}><summary>Playlist contents in source order</summary><ol>${playlistOrder.map(id => {
             const message = readers.get(id);

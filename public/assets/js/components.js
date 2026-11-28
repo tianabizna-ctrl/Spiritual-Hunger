@@ -1,8 +1,8 @@
 /* Shared view components. */
 
-import { icon, logoMark, TOPIC_ICONS } from "./icons.js?v=20261128-5";
-import { esc, fmt, image, thumb } from "./data.js?v=20261128-5";
-import { store } from "./store.js?v=20261128-5";
+import { icon, logoMark, TOPIC_ICONS } from "./icons.js?v=20261128-6";
+import { esc, fmt, image, thumb } from "./data.js?v=20261128-6";
+import { store } from "./store.js?v=20261128-6";
 
 export const COLLECTION_NAMES = {
   "media-content": "Media Content",
