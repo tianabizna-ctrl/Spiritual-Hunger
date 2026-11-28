@@ -24,12 +24,16 @@ jobs:
         with:
           node-version: '22'
       - name: Import public posts
+        id: import
+        continue-on-error: true
         run: node scripts/build-facebook.mjs --refresh
       - name: Date undated captures and fetch new posters
+        if: always()
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq webp
           node scripts/enrich-gospel-warrior.mjs
       - name: Build and commit new readings
+        if: steps.import.outcome == 'success'
         run: |
           if git diff --quiet -- content/gospel-warrior.json content/gospel-warrior/ content/posters/ && node -e "const fs=require('node:fs'); const hash=require('node:crypto').createHash('sha256').update(fs.readFileSync('content/gospel-warrior.json')).digest('hex'); process.exit(require('./public/data/stats.json').gospelWarriorRevision===hash?0:1)"; then exit 0; fi
           node scripts/build-data.mjs --facebook-only
