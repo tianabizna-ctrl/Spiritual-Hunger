@@ -35,9 +35,9 @@ jobs:
       - name: Build and commit new readings
         if: steps.import.outcome == 'success'
         run: |
-          if git diff --quiet -- content/gospel-warrior.json content/gospel-warrior/ content/posters/ && node -e "const fs=require('node:fs'); const hash=require('node:crypto').createHash('sha256').update(fs.readFileSync('content/gospel-warrior.json')).digest('hex'); process.exit(require('./public/data/stats.json').gospelWarriorRevision===hash?0:1)"; then exit 0; fi
+          if git diff --quiet -- content/gospel-warrior.json content/gospel-warrior/ content/posters/ && node -e "const fs=require('node:fs'); const hash=require('node:crypto').createHash('sha256').update(fs.readFileSync('content/gospel-warrior.json')).digest('hex'); if (require('./public/data/stats.json').gospelWarriorRevision!==hash) process.exit(1); const idx=JSON.parse(fs.readFileSync('public/data/index.json')); process.exit(idx.some(m=>m.poster && !fs.existsSync('public/posters/'+m.id+'.webp'))?1:0)"; then exit 0; fi
           node scripts/build-data.mjs --facebook-only
-          git add -- content/gospel-warrior.json content/gospel-warrior/ content/posters/ public/data/
+          git add -- content/gospel-warrior.json content/gospel-warrior/ content/posters/ public/posters/ public/data/
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Refresh public Gospel Warrior readings'
