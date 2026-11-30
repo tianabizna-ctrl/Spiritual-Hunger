@@ -1,7 +1,7 @@
 /* Shared view components. */
 
 import { icon, logoMark, TOPIC_ICONS } from "./icons.js?v=20261128-7";
-import { esc, fmt, image, thumb } from "./data.js?v=20261128-7";
+import { esc, fmt, hashString, image, thumb } from "./data.js?v=20261128-7";
 import { store } from "./store.js?v=20261128-7";
 
 export const COLLECTION_NAMES = {
@@ -47,11 +47,22 @@ export function sourceLabel(message) {
   return ['selman', 'feeling-lost', 'morning-prayer'].includes(message.collection) ? 'Joshua Selman collection' : 'Ministry collection';
 }
 
-/* Thumbnail: YouTube thumbnail, Gospel Warrior poster, or typographic placeholder. */
-export function mediaHtml(m, { size = "hq", alt = "", className = "", poster = "" } = {}) {
+const COVER_SCENES = ["hills", "water", "olive"];
+
+function libraryCover(m) {
+  let scene = COVER_SCENES[hashString(m.id) % COVER_SCENES.length];
+  if (/\b(storm|water|waves|sea|boat)\b/i.test(m.title)) scene = "water";
+  else if (/\b(fire|trial|mountain|wilderness|desert)\b/i.test(m.title)) scene = "hills";
+  else if (/\b(peace|forgiveness|grace|mercy|olive)\b/i.test(m.title)) scene = "olive";
+  return `assets/covers/${scene}.svg`;
+}
+
+export function mediaHtml(m, { size = "hq", alt = "", className = "" } = {}) {
   if (m && m.thumb === "") {
-    if (poster) return `<img class="card-poster${className ? ` ${className}` : ""}" src="${poster}" alt="${alt}" loading="lazy" decoding="async" />`;
-    return `<div class="card-media-ph${className ? ` ${className}` : ""}" data-accent="${esc(m.accent || "gold")}" aria-hidden="true">${icon("bookOpen")}</div>`;
+    const cover = libraryCover(m);
+    const src = m.poster ? `posters/${encodeURIComponent(m.id)}.webp` : cover;
+    const fallback = m.poster ? ` onerror="this.onerror=null;this.alt='Spiritual Hunger library illustration';this.src='${cover}'"` : "";
+    return `<img class="${m.poster ? "card-poster" : "library-cover"}${className ? ` ${esc(className)}` : ""}" src="${esc(src)}" alt="${m.poster ? esc(alt) : "Spiritual Hunger library illustration"}" loading="lazy" decoding="async"${fallback} />`;
   }
   return image(m.id, { size, alt, className });
 }
@@ -187,11 +198,10 @@ export function messageCard(m) {
   const saved = store.isBookmarked(m.id);
   const topics = (m.topics || []).slice(0, 2).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
   const kind = m.kind === "prayer" ? "Prayer" : "Teaching";
-  const poster = m.poster ? `posters/${encodeURIComponent(m.id)}.webp` : "";
   const badgeDate = m.postedOn || m.firstSeenOn;
   return `<article class="message-card" data-message="${esc(m.id)}">
-    <a class="card-media${m.thumb === "" && poster ? " has-poster" : ""}" href="#/read/${encodeURIComponent(m.id)}" aria-label="Read ${esc(m.title)}">
-      ${mediaHtml(m, { alt: m.title, size: "hq", poster })}
+    <a class="card-media${m.thumb === "" && m.poster ? " has-poster" : ""}" href="#/read/${encodeURIComponent(m.id)}" aria-label="Read ${esc(m.title)}">
+      ${mediaHtml(m, { alt: m.title, size: "hq" })}
       <span class="card-badge${m.kind === "prayer" ? " prayer" : ""}">${icon(m.kind === "prayer" ? "flame" : "bookOpen")}${kind}</span>
       ${m.thumb === "" && badgeDate ? `<span class="card-date" title="${new Date(badgeDate + "T12:00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}">${new Date(badgeDate + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>` : ""}
     </a>
@@ -220,7 +230,7 @@ export function devotionalCard(d) {
 }
 
 export function collectionCard(c) {
-  const thumbs = (c.thumbs || []).slice(0, 3).map((t) => `<div>${mediaHtml(t, { alt: t.title, size: "hq", poster: t.poster || "" })}</div>`).join("");
+  const thumbs = (c.thumbs || []).slice(0, 3).map((t) => `<div>${mediaHtml(t, { alt: t.title, size: "hq" })}</div>`).join("");
   const count = c.playlistId ? `${fmt.number(c.playlistOrder?.length || c.count)} entries` : `${fmt.number(c.count)} messages`;
   return `<a class="collection-card" href="#/collections/${encodeURIComponent(c.slug)}">
     <div class="collection-thumbs">${thumbs || `<div></div><div></div><div></div>`}</div>

@@ -4,7 +4,7 @@ import { icon, TOPIC_ICONS } from "./icons.js?v=20261128-7";
 import {
   header, footer, pageHero, sectionHead, messageCard, devotionalCard,
   collectionCard, emptyState, quoteBand, collectionName, sourceLabel, topicIcon, mediaHtml,
-} from "./components.js?v=20261128-7";
+} from "./components.js?v=20261129-1";
 import {
   data, fmt, esc, image, dailyIndex, relatedMessages, topicCounts,
   collectionBySlug, searchMessages, snippetFor,
@@ -568,7 +568,7 @@ export async function readerPage(id) {
         ${text.practice ? `<div class="sidebar-card"><span class="eyebrow">Devotional practice</span><p>${esc(text.practice)}</p><a href="#/devotionals/${id === 'LtUd_MuMx7Y' ? 'held-in-the-waiting' : collections.find(c => c.devotional && doc.collections.includes(c.slug)).devotional}">Read the devotional</a></div>` : ""}
         <div class="sidebar-card">
           <div class="reader-thumb">
-            ${mediaHtml(doc, { alt: doc.title, size: "hq", poster: doc.poster ? `posters/${encodeURIComponent(doc.id)}.webp` : "" })}
+            ${mediaHtml(doc, { alt: doc.title, size: "hq" })}
             ${doc.thumb === "" ? "" : `<a href="${source}" target="_blank" rel="noopener noreferrer" aria-label="Watch the original message"><span class="play">${icon("play")}</span></a>`}
           </div>
           <div class="source-title">${esc(doc.title)}</div>

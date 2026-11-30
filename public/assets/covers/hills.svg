@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <title>Library illustration: a path through the hills at dawn</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#795657"/><stop offset=".65" stop-color="#edbb91"/><stop offset="1" stop-color="#ffdd9b"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h640v400H0z"/>
+  <circle cx="427" cy="135" r="40" fill="#ffe1a4"/>
+  <circle cx="427" cy="135" r="49" fill="none" stroke="#ffe1a4" opacity=".45"/>
+  <path d="m0 199 88-42 70 23 106-67 46 9 22-13 77 79 101-54 55 16 75-39v289H0z" fill="#ae8279"/>
+  <path d="m0 147 75 27 76 58 114-39 45 5 49-40 59 28 69-14 153 74v154H0z" fill="#816366"/>
+  <path d="M0 232q92-45 170-12t145 5q123-41 195-10t130 1v184H0z" fill="#b67c56"/>
+  <path d="M0 265q142 43 279-10t361 12v133H0z" fill="#76534b"/>
+  <path d="M0 309q148-51 276 0t364-16v107H0z" fill="#463e3c"/>
+  <path d="M339 400q77-42-35-75-88-26-8-51 64-21 51-34 35 14-32 40-53 18 21 37 146 38 47 83z" fill="#deac76"/>
+  <g fill="none" stroke="#634c49" stroke-linecap="round" stroke-width="2"><path d="M155 103q6-2 11 4 5-7 13-7m5 13q4-1 8 3 5-6 11-6"/></g>
+  <text x="612" y="370" text-anchor="end" fill="#fff2d6" font-family="sans-serif" font-size="13" letter-spacing="2">LIBRARY ILLUSTRATION</text>
+</svg>

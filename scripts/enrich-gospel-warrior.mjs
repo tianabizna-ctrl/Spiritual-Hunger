@@ -64,6 +64,8 @@ async function imageIndex() {
 }
 
 async function fetchImageAt(url) {
+  const link = new URL(url);
+  if (link.protocol !== "https:" || !/(?:^|\.)(?:fbcdn\.net|fbsbx\.com)$/.test(link.hostname)) return null;
   const res = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36" },
     signal: AbortSignal.timeout(30_000),
@@ -72,6 +74,26 @@ async function fetchImageAt(url) {
   const type = (res.headers.get("content-type") || "").toLowerCase();
   if (!type.startsWith("image/")) return null; // login-gated HTML page, not a poster
   return { bytes: Buffer.from(await res.arrayBuffer()), type };
+}
+
+// The text capture can omit a photo that the public HTML embed still serves.
+// Only take the image inside the post's photo link (never its author avatar).
+async function embeddedPoster(post, photoId) {
+  const permalink = /^https:\/\/www\.facebook\.com\/iamGospelWarrior\/posts\/[\w:-]+\/?$/.test(post.source);
+  if (!photoId && !permalink) return null;
+  const source = photoId ? `https://www.facebook.com/photo.php?fbid=${photoId}&set=pb.100000032478992.-2207520000&type=3` : post.source;
+  const response = await fetch(`https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(source)}&show_text=true`, { signal: AbortSignal.timeout(12_000) });
+  if (!response.ok) return null;
+  const html = await response.text();
+  const images = new Map();
+  for (const match of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>\s*<img\b[^>]*\bsrc="([^"]+)"/gi)) {
+    const photo = new URL(match[1].replaceAll("&amp;", "&"), "https://www.facebook.com");
+    const id = photo.searchParams.get("fbid");
+    if (!/^(?:web|www)\.facebook\.com$/.test(photo.hostname) || !/^\/photo(?:\.php|\/?)$/.test(photo.pathname) || !/^\d+$/.test(id || "")) continue;
+    if (!photoId || id === photoId) images.set(id, match[2].replaceAll("&amp;", "&"));
+  }
+  if (images.size !== 1) return null;
+  return fetchImageAt(images.values().next().value);
 }
 
 async function fetchImage(post, index) {
@@ -87,7 +109,7 @@ async function fetchImage(post, index) {
     const img = await fetchImageAt(url).catch(() => null);
     if (img) return img;
   }
-  return null;
+  return embeddedPoster(post, photoId);
 }
 
 let hasCwebp = true;
@@ -138,4 +160,4 @@ async function worker() {
 await Promise.all(Array.from({ length: 4 }, () => worker()));
 
 if (dated || posters) await writeArchive(OUT, archive);
-console.log(`Dated ${dated} previously undated studies; attached ${posters} posters; ${missing.length} photo ids still gated.`);
+console.log(`Dated ${dated} previously undated studies; attached ${posters} posters; ${missing.length} studies have no available source poster.`);

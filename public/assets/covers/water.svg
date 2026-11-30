@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <title>Library illustration: a sailboat on quiet water</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#547382"/><stop offset="1" stop-color="#edd6af"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#88a7a7"/><stop offset="1" stop-color="#264e5c"/></linearGradient>
+  </defs>
+  <path d="M0 0h640v255H0z" fill="url(#sky)"/>
+  <circle cx="210" cy="151" r="36" fill="#fce0a5"/>
+  <g fill="none" stroke="#eedec3" stroke-width="2" opacity=".6"><path d="M83 126h85m70 10h86m18-38h95m-87 8h51"/></g>
+  <path d="M0 202q72-32 115-15l67 25 88-22 74 13 82-57 76 33 52-15 86 37v44H0z" fill="#798f94"/>
+  <path d="M0 207l87-9 96 22 137-13 69 9 82-26 69 8 100-25v60H0z" fill="#5f777d"/>
+  <path d="M0 222h640v178H0z" fill="url(#water)"/>
+  <g fill="none" stroke-linecap="round" stroke="#edd3a2"><path d="M175 232h70m-76 9h41m-15 11h53m-89 9h44m18 11h37m-79 13h53m-87 13h35" opacity=".72" stroke-width="3"/></g>
+  <g transform="translate(398 174)"><path d="M0 74 1 0" stroke="#584d42" stroke-width="3"/><path d="M-4 7-40 66l36 3z" fill="#f8e7c8"/><path d="m6 22 23 45-23-3z" fill="#d59b70"/><path d="M-46 73q30 7 81-1l-12 12h-53z" fill="#333e42"/></g>
+  <g fill="none" stroke="#c4d0c0" stroke-width="2" opacity=".48"><path d="M79 326q35-4 68 0m280-44q34-5 65 0m-90 11h25m109 31q32-4 54-1m-282 19 50-1"/></g>
+  <text x="612" y="370" text-anchor="end" fill="#fff2d6" font-family="sans-serif" font-size="13" letter-spacing="2">LIBRARY ILLUSTRATION</text>
+</svg>

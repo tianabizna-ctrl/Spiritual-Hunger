@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <title>Library illustration: an olive branch in the light</title>
+  <defs>
+    <linearGradient id="light" x2="1" y2="1"><stop stop-color="#163f3d"/><stop offset="1" stop-color="#78917c"/></linearGradient>
+    <path id="leaf" d="M0 0Q12-31 65-26 45 0 0 0Z"/>
+  </defs>
+  <path d="M0 0h640v400H0z" fill="url(#light)"/>
+  <circle cx="370" cy="172" r="105" fill="#e5c98a"/>
+  <g fill="none" stroke="#dec995" opacity=".5"><circle cx="370" cy="172" r="117"/><circle cx="370" cy="172" r="124"/></g>
+  <path d="M0 352q149-109 308-53t332-22v123H0z" fill="#274b46"/>
+  <path d="M0 384q169-95 323-48t317-24v88H0z" fill="#21413e"/>
+  <g stroke-linecap="round">
+    <path d="M111 363q119-136 202-165t149-98" stroke="#343f35" stroke-width="5" fill="none"/>
+    <g fill="#59705a"><use href="#leaf" transform="translate(173 296) rotate(-68)"/><use href="#leaf" transform="translate(230 245) rotate(-66)"/><use href="#leaf" transform="translate(294 206) rotate(-69)"/><use href="#leaf" transform="translate(355 180) rotate(-68)"/><use href="#leaf" transform="translate(411 145) rotate(-73)"/></g>
+    <g fill="#354e42"><use href="#leaf" transform="translate(164 307) rotate(27)"/><use href="#leaf" transform="translate(218 255) rotate(32)"/><use href="#leaf" transform="translate(282 214) rotate(29)"/><use href="#leaf" transform="translate(346 183) rotate(25)"/><use href="#leaf" transform="translate(401 152) rotate(19)"/><use href="#leaf" transform="translate(438 123) rotate(-16)"/></g>
+    <g fill="#273b36"><ellipse cx="286" cy="225" rx="6" ry="10" transform="rotate(20 286 225)"/><ellipse cx="352" cy="195" rx="6" ry="10"/><ellipse cx="363" cy="192" rx="5" ry="8"/></g>
+  </g>
+  <text x="612" y="370" text-anchor="end" fill="#fff2d6" font-family="sans-serif" font-size="13" letter-spacing="2">LIBRARY ILLUSTRATION</text>
+</svg>
