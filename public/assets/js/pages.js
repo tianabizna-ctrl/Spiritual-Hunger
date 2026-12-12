@@ -38,6 +38,7 @@ function fallbackHeroDocs(index) {
    ============================================================ */
 export async function homePage() {
   const { index, collections, stats, home } = await data.core();
+  const pathway = await data.pathway().catch(() => []);
   const devotionals = await data.devotionals();
   const today = devotionals[dailyIndex(devotionals.length)];
   const featuredIds = [...new Set(home.featured || [])];
@@ -57,6 +58,11 @@ export async function homePage() {
     .slice(0, 6);
   const ticker = ["Purpose", "Kingdom", "Prayer", "Faith", "Leadership", "Marriage", "Fatherhood", "Crisis", "Wisdom", "Generosity"]
     .map((t) => `<span class="ticker-item">${t}</span>`).join("");
+  const pathwayDone = new Set(store.pathwayDays());
+  const pathwayNext = pathway.find((day) => !pathwayDone.has(day.study)) || pathway[pathway.length - 1];
+  const pathwayMeta = pathwayNext
+    ? `Day ${pathway.indexOf(pathwayNext) + 1} · ${pathwayNext.title}`
+    : "14 Gospel Warrior studies";
 
   const content = `<main id="main">
     <section class="hero">
@@ -104,7 +110,7 @@ export async function homePage() {
           <p class="pathway-promo-sub">Fourteen Gospel Warrior studies, each with a Scripture, one question to sit with, a prayer, and a small practice. About ten minutes a day, and you can begin on any day.</p>
           <div class="pathway-promo-actions">
             <a class="btn btn-primary" href="#/study">Begin the pathway ${icon("arrowRight")}</a>
-            <span class="pathway-promo-meta">Day 1 · Seek first</span>
+            <span class="pathway-promo-meta">${esc(pathwayMeta)}</span>
           </div>
         </div>
         <ol class="pathway-promo-steps" aria-label="How each day flows">
