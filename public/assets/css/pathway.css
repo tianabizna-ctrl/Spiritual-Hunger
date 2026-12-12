@@ -1,3 +1,9 @@
+/* Small gold text needs a deeper gold on parchment (>=4.5:1). */
+.pathway-page,
+.pathway-promo { --pathway-gold: #7a5120; }
+[data-theme="dark"] .pathway-page,
+[data-theme="dark"] .pathway-promo { --pathway-gold: var(--gold-2); }
+
 /* ---------- daily study pathway ---------- */
 .pathway-promo {
   padding: 62px 0;
@@ -30,7 +36,9 @@
   color: var(--ink-2);
 }
 .pathway-promo-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 24px; }
-.pathway-promo-meta { font-size: 9px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.pathway-promo-meta { font-size: 9px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-2); }
+.pathway-promo .eyebrow { color: var(--pathway-gold); }
+.pathway-promo .eyebrow::before { background: currentColor; }
 .pathway-promo-steps {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -52,11 +60,12 @@
 .pathway-promo-steps li span {
   font-family: var(--font-display);
   font-size: 13px;
-  color: var(--gold);
+  color: var(--pathway-gold);
   letter-spacing: 0.06em;
 }
 .pathway-promo-steps li strong { font-family: var(--font-display); font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
-.pathway-promo-steps li small { font-size: 10px; line-height: 1.5; color: var(--muted); }
+.pathway-promo-steps li small { font-size: 10px; line-height: 1.5; color: #4b5c53; }
+[data-theme="dark"] .pathway-promo-steps li small { color: var(--muted); }
 
 .pathway-page { background: var(--bg); }
 .pathway-layout {
@@ -72,7 +81,7 @@
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--pathway-gold);
 }
 .pathway-session {
   padding: 44px 48px 40px;
@@ -105,7 +114,7 @@
   text-transform: uppercase;
   color: var(--muted);
 }
-.pathway-step h3 svg { width: 16px; height: 16px; color: var(--gold); flex-shrink: 0; }
+.pathway-step h3 svg { width: 16px; height: 16px; color: var(--pathway-gold); flex-shrink: 0; }
 .pathway-step p {
   max-width: 62ch;
   font-family: var(--font-read);
@@ -133,8 +142,9 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #4b5c53;
 }
+[data-theme="dark"] .pathway-verse figcaption { color: var(--muted); }
 .pathway-reading {
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr);
@@ -159,7 +169,7 @@
   display: block;
 }
 .pathway-reading-copy { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.pathway-reading-copy .pathway-label { color: var(--muted); font-size: 8px; }
+.pathway-reading-copy .pathway-label { color: var(--pathway-gold); font-size: 8px; }
 .pathway-reading-copy strong {
   font-family: var(--font-display);
   font-size: 19px;
@@ -176,7 +186,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--pathway-gold);
 }
 .pathway-reading-action svg { width: 14px; height: 14px; }
 .pathway-completion {
@@ -197,7 +207,9 @@
   gap: 14px;
   margin-top: 26px;
 }
-.pathway-pager .btn { font-size: 10px; }
+.pathway-pager .btn { font-size: 10px; color: var(--ink); border-color: var(--line-strong); }
+.pathway-pager .btn:hover { color: var(--pathway-gold); border-color: var(--pathway-gold); }
+[data-theme="dark"] .pathway-pager .btn { color: var(--cream); }
 .pathway-pager .btn svg { width: 15px; height: 15px; }
 .pathway-plan {
   position: sticky;
@@ -219,7 +231,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 .pathway-progress {
   width: 100%;
@@ -234,9 +246,10 @@
 .pathway-progress::-webkit-progress-bar { background: var(--surface-3); border-radius: 999px; }
 .pathway-progress::-webkit-progress-value { background: var(--gold); border-radius: 999px; }
 .pathway-progress::-moz-progress-bar { background: var(--gold); border-radius: 999px; }
-.pathway-note { margin-top: 10px; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.pathway-note { margin-top: 10px; font-size: 11px; line-height: 1.6; color: var(--slate, #4b5c53); }
+[data-theme="dark"] .pathway-note { color: var(--muted); }
 .pathway-plan nav { margin-top: 24px; }
-.pathway-plan .pathway-label { color: var(--muted); }
+.pathway-plan .pathway-label { color: var(--pathway-gold); }
 .pathway-plan .pathway-day-list + .pathway-label { margin-top: 20px; }
 .pathway-day-list { margin: 8px 0 0; padding: 0; list-style: none; }
 .pathway-day {
