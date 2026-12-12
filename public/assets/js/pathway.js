@@ -28,7 +28,13 @@ export async function studyPathwayPage(requestedDay) {
 
   const saved = new Set(store.pathwayDays());
   const completed = days.filter((day) => saved.has(day.study)).length;
-  const resumeIndex = days.findIndex((day) => !saved.has(day.study));
+  // Resume after the furthest day completed, so beginning mid-plan does not send
+  // the reader back to day one.
+  const furthestDone = days.reduce((last, entry, index) => (saved.has(entry.study) ? index : last), -1);
+  const resumeIndex = [
+    days.findIndex((entry, i) => i > furthestDone && !saved.has(entry.study)),
+    days.findIndex((entry) => !saved.has(entry.study)),
+  ].find((index) => index >= 0) ?? days.length - 1;
   const requested = Number(requestedDay);
   const dayIndex = Number.isInteger(requested) && requested >= 1 && requested <= days.length
     ? requested - 1
