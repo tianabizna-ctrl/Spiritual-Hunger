@@ -4,12 +4,12 @@ import { icon, TOPIC_ICONS } from "./icons.js?v=20261128-7";
 import {
   header, footer, pageHero, sectionHead, messageCard, devotionalCard,
   collectionCard, emptyState, quoteBand, collectionName, sourceLabel, topicIcon, mediaHtml,
-} from "./components.js?v=20261129-1";
+} from "./components.js?v=pathway-1";
 import {
   data, fmt, esc, image, dailyIndex, relatedMessages, topicCounts,
   collectionBySlug, searchMessages, snippetFor,
-} from "./data.js?v=20261128-7";
-import { store } from "./store.js?v=20261128-7";
+} from "./data.js?v=pathway-1";
+import { store } from "./store.js?v=pathway-1";
 
 const collectionOptions = (collections) => collections.filter((c) => c.count > 0);
 
@@ -66,8 +66,8 @@ export async function homePage() {
           <h1 class="hero-title">Feed the<br /><em>hunger.</em></h1>
           <p class="hero-sub">Explore teachings from Dr. Myles Munroe, Apostle Joshua Selman, and other ministries — <strong>${fmt.number(stats.messages)} messages</strong> on purpose, prayer, and the life of faith, gathered in one place for your devotion.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#/library">Enter the library ${icon("arrowRight")}</a>
-            <a class="btn btn-ghost" href="#/devotionals/${encodeURIComponent(today.slug)}">Today's devotion ${icon("arrowRight")}</a>
+            <a class="btn btn-primary" href="#/study">Daily study pathway ${icon("arrowRight")}</a>
+            <a class="btn btn-ghost" href="#/library">Enter the library ${icon("arrowRight")}</a>
           </div>
           <div class="hero-meta">
             <div><strong>${fmt.number(stats.messages)}</strong><span>Messages</span></div>
@@ -95,6 +95,23 @@ export async function homePage() {
     </section>
 
     <div class="ticker" aria-hidden="true"><div class="ticker-track">${ticker}${ticker}</div></div>
+
+    <section class="pathway-promo" aria-labelledby="pathway-promo-title">
+      <div class="container pathway-promo-inner">
+        <div>
+          <span class="eyebrow">A two-week rhythm</span>
+          <h2 class="pathway-promo-title" id="pathway-promo-title">Walk the <em>daily pathway.</em></h2>
+          <p class="pathway-promo-sub">Fourteen Gospel Warrior studies, each with a Scripture, one question to sit with, a prayer, and a small practice. About ten minutes a day, and you can begin on any day.</p>
+          <div class="pathway-promo-actions">
+            <a class="btn btn-primary" href="#/study">Begin the pathway ${icon("arrowRight")}</a>
+            <span class="pathway-promo-meta">Day 1 · Seek first</span>
+          </div>
+        </div>
+        <ol class="pathway-promo-steps" aria-label="How each day flows">
+          ${[["Read", "Scripture and study"], ["Reflect", "One honest question"], ["Pray", "In your own words"], ["Practice", "One small step"]].map(([label, note], i) => `<li><span>${String(i + 1).padStart(2, "0")}</span><strong>${label}</strong><small>${note}</small></li>`).join("")}
+        </ol>
+      </div>
+    </section>
 
     <section class="section">
       <div class="container">
@@ -493,7 +510,7 @@ export async function collectionPage(slug, query = new URLSearchParams()) {
 /* ============================================================
    Reader
    ============================================================ */
-export async function readerPage(id) {
+export async function readerPage(id, query = new URLSearchParams()) {
   const [index, collections] = await Promise.all([data.index(), data.collections()]);
   const doc = index.find((m) => m.id === id || m.aliases?.includes(id));
   if (!doc) return notFoundPage("We could not find that message.");
@@ -510,6 +527,8 @@ export async function readerPage(id) {
   const progress = store.getProgress(id);
   const size = store.readerSize();
   const source = doc.source || `https://www.youtube.com/watch?v=${id}`;
+  const studyDay = query.get("day") || "";
+  const studyLink = /^[1-9]\d?$/.test(studyDay) ? `#/study?day=${studyDay}` : "";
   const article = paragraphs.map((p, i) => {
     const selah = (i + 1) % 18 === 0 && i < paragraphs.length - 1 ? '<div class="selah" aria-hidden="true">· · ·</div>' : "";
     return `<p>${doc.origin === "facebook" ? esc(p).replace(/\n/g, "<br>") : esc(p)}</p>${selah}`;
@@ -519,7 +538,7 @@ export async function readerPage(id) {
     <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
     <header class="reader-header">
       <div class="container">
-        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="#/">Home</a><span class="sep">/</span><a href="#/library">Library</a><span class="sep">/</span><span>${esc(collectionName(doc.collection))}</span></nav>
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="#/">Home</a><span class="sep">/</span>${studyLink ? `<a href="${studyLink}">Daily Study · Day ${studyDay}</a>` : '<a href="#/library">Library</a>'}<span class="sep">/</span><span>${esc(collectionName(doc.collection))}</span></nav>
         <div class="reader-head-grid">
           <div>
             <span class="eyebrow">${esc(collectionName(doc.collection))}</span>
@@ -551,13 +570,17 @@ export async function readerPage(id) {
       <article class="reader-article" id="reader-article" data-reader-article>
         ${article}
         <div class="reader-end">
+          ${studyLink ? `<span class="eyebrow">Daily Study Pathway</span>
+          <h3>Reflect, pray, and practice.</h3>
+          <p>Return to Day ${studyDay} for your reflection question, prayer, and action for the day.</p>
+          <div class="reader-end-actions"><a class="btn btn-primary" href="${studyLink}">Return to Day ${studyDay} ${icon("arrowRight")}</a></div>` : `
           <span class="eyebrow">Continue the study</span>
           <h3>${related[0] ? esc(related[0].title) : "Return to the library"}</h3>
           <p>${related[0] ? "A message that shares a thread with this one — follow it, or take your time and browse the whole archive." : "There are hundreds more messages waiting in the library."}</p>
           <div class="reader-end-actions">
             ${related[0] ? `<a class="btn btn-primary" href="#/read/${encodeURIComponent(related[0].id)}">Read next ${icon("arrowRight")}</a>` : ""}
             <a class="btn btn-outline" href="#/library">Browse the library</a>
-          </div>
+          </div>`}
           <p class="reader-source-note">${doc.origin === "facebook"
             ? "This study comes from a public Facebook post, reproduced with the social-media calls to action and promotions removed."
             : (text.translated ? "These captions are machine-translated into English." : "This transcript comes from public YouTube captions.")}
@@ -566,6 +589,7 @@ export async function readerPage(id) {
       </article>
       <aside class="reader-sidebar">
         ${text.practice ? `<div class="sidebar-card"><span class="eyebrow">Devotional practice</span><p>${esc(text.practice)}</p><a href="#/devotionals/${id === 'LtUd_MuMx7Y' ? 'held-in-the-waiting' : collections.find(c => c.devotional && doc.collections.includes(c.slug)).devotional}">Read the devotional</a></div>` : ""}
+        ${studyLink ? `<div class="sidebar-card"><span class="eyebrow">Daily Study Pathway</span><div class="source-title">Day ${studyDay}</div><p style="margin-top:6px;font-size:12px;line-height:1.65;color:var(--muted)">You are reading the study for this day. When you finish, return for the reflection, prayer, and practice.</p><div class="sidebar-actions"><a class="btn btn-primary btn-sm" href="${studyLink}">Return to Day ${studyDay} ${icon("arrowRight")}</a></div></div>` : ""}
         <div class="sidebar-card">
           <div class="reader-thumb">
             ${mediaHtml(doc, { alt: doc.title, size: "hq" })}

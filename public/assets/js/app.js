@@ -1,15 +1,16 @@
 /* Application shell: routing, search, persistence wiring, quiet interactions. */
 
-import { header, footer, collectionName } from "./components.js?v=20261129-1";
+import { header, footer, collectionName } from "./components.js?v=pathway-1";
 import { icon } from "./icons.js?v=20261128-7";
 import {
   data, esc, tokenize, highlight, searchMessages, snippetFor,
-} from "./data.js?v=20261128-7";
-import { store } from "./store.js?v=20261128-7";
+} from "./data.js?v=pathway-1";
+import { store } from "./store.js?v=pathway-1";
 import {
   homePage, libraryPage, readerPage, devotionalsPage, devotionalPage,
   prayerPage, collectionsPage, collectionPage, savedPage, aboutPage, notFoundPage,
-} from "./pages.js?v=20261129-1";
+} from "./pages.js?v=pathway-1";
+import { studyPathwayPage } from "./pathway.js?v=pathway-1";
 
 const app = document.getElementById("app");
 const searchRoot = document.getElementById("search-root");
@@ -22,6 +23,7 @@ let lastSave = 0;
 
 const ACTIVE_NAV = {
   home: "",
+  study: "study",
   library: "library",
   reader: "library",
   collections: "collections",
@@ -42,15 +44,16 @@ function parseRoute() {
   if (name === "read") return { name: "reader", id: segments[1] || "", query };
   if (name === "devotionals") return segments[1] ? { name: "devotional", slug: decodeURIComponent(segments[1]), query } : { name: "devotionals", query };
   if (name === "collections") return segments[1] ? { name: "collection", slug: decodeURIComponent(segments[1]), query } : { name: "collections", query };
-  if (["home", "library", "prayer", "saved", "about"].includes(name)) return { name, query };
+  if (["home", "study", "library", "prayer", "saved", "about"].includes(name)) return { name, query };
   return { name: "notfound", query };
 }
 
 async function loadPage(route) {
   switch (route.name) {
     case "home": return homePage();
+    case "study": return studyPathwayPage(route.query.get("day"));
     case "library": return libraryPage({}, route.query);
-    case "reader": return route.id ? readerPage(decodeURIComponent(route.id)) : notFoundPage("That message could not be found.");
+    case "reader": return route.id ? readerPage(decodeURIComponent(route.id), route.query) : notFoundPage("That message could not be found.");
     case "devotionals": return devotionalsPage();
     case "devotional": return devotionalPage(route.slug);
     case "prayer": return prayerPage();

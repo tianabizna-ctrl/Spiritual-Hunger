@@ -1,8 +1,8 @@
 /* Shared view components. */
 
 import { icon, logoMark, TOPIC_ICONS } from "./icons.js?v=20261128-7";
-import { esc, fmt, hashString, image, thumb } from "./data.js?v=20261128-7";
-import { store } from "./store.js?v=20261128-7";
+import { esc, fmt, hashString, image, thumb } from "./data.js?v=pathway-1";
+import { store } from "./store.js?v=pathway-1";
 
 export const COLLECTION_NAMES = {
   "media-content": "Media Content",
@@ -79,6 +79,7 @@ export function logo(size = "") {
 }
 
 const NAV = [
+  { key: "study", label: "Daily Study", href: "#/study" },
   { key: "library", label: "Library", href: "#/library" },
   { key: "devotionals", label: "Devotionals", href: "#/devotionals" },
   { key: "prayer", label: "Prayer", href: "#/prayer" },
@@ -91,7 +92,7 @@ export function header(active = "") {
   const mobile = [
     { label: "Home", href: "#/", n: "01" },
     ...NAV.map((n, i) => ({ label: n.label, href: n.href, n: String(i + 2).padStart(2, "0") })),
-    { label: "About", href: "#/about", n: "07" },
+    { label: "About", href: "#/about", n: String(NAV.length + 2).padStart(2, "0") },
   ].map((n) => `<a href="${n.href}" data-menu-close>${n.label}<span>${n.n}</span></a>`).join("");
   return `<header class="site-header" id="site-header">
     <div class="header-inner">
@@ -133,6 +134,7 @@ export function footer() {
           <h4>Explore</h4>
           <div class="footer-links">
             <a href="#/library">The Library</a>
+            <a href="#/study">Daily Study Pathway</a>
             <a href="#/devotionals">Daily Devotionals</a>
             <a href="#/prayer">The Prayer Room</a>
             <a href="#/collections">Collections</a>

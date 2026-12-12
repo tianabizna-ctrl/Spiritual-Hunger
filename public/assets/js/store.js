@@ -168,4 +168,17 @@ export const store = {
     write("prayerList", list);
     emit("prayer-list");
   },
+
+  pathwayDays() {
+    const days = read("pathwayDays", []);
+    return Array.isArray(days) ? days : [];
+  },
+  setPathwayDay(day, done) {
+    const set = new Set(this.pathwayDays());
+    if (done) set.add(day);
+    else set.delete(day);
+    const days = [...set];
+    write("pathwayDays", days);
+    return days;
+  },
 };

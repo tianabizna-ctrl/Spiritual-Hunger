@@ -473,6 +473,14 @@ async function main() {
   await writeFile(path.join(OUT, "index.json"), JSON.stringify(index));
   await writeFile(path.join(OUT, "collections.json"), JSON.stringify(collections, null, 2));
   await writeFile(path.join(OUT, "stats.json"), JSON.stringify(stats, null, 2));
+  // Daily study pathway: keep the curated days, drop any reading the archive no longer has.
+  const pathwayDays = JSON.parse(await readFile(path.join(CONTENT, "study-pathway.json"), "utf8"));
+  const readable = new Set(index.map((m) => m.id));
+  const missingStudies = pathwayDays.filter((d) => !readable.has(d.study));
+  if (missingStudies.length) {
+    console.warn(`Study pathway: dropping ${missingStudies.length} day(s) with missing readings: ${missingStudies.map((d) => d.study).join(", ")}`);
+  }
+  await writeFile(path.join(OUT, "study-pathway.json"), JSON.stringify(pathwayDays.filter((d) => readable.has(d.study)), null, 2));
   await writeFile(path.join(OUT, "search.json"), JSON.stringify({ docs: index.map((m) => m.id), terms }));
 
   // Copy Gospel Warrior poster art so the site can attach a photo to each study.

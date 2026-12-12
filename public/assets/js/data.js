@@ -1,6 +1,6 @@
 /* Data access, formatting, search and small text helpers. */
 
-import { store } from "./store.js?v=20261128-7";
+import { store } from "./store.js?v=pathway-1";
 
 const cache = new Map();
 
@@ -42,6 +42,7 @@ export const data = {
   async home() { return getJSON("home.json"); },
   async devotionals() { return getJSON("devotionals.json"); },
   async prayer() { return getJSON("prayer.json"); },
+  async pathway() { return getJSON("study-pathway.json"); },
   async searchIndex() { return getJSON("search.json"); },
   async text(id) { return getJSON(`texts/${encodeURIComponent(id)}.json`); },
   async poster(id) {
